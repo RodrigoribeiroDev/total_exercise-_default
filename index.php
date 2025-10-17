@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors', 1);
 $caminho = __DIR__ . "/contas_a_pagar.csv";
 
 $dados = [];
@@ -25,6 +26,12 @@ if (($handle = fopen($caminho, "r")) !== FALSE) {
     fclose($handle);
 
     echo "<pre>";
+    
+    $dataHoje = date('Y-m-d');
+
+    $totalValorve = 0;
+    $totalAtraso = 0;
+    $totalaVencer = 0;
 
 
     foreach ($dados as $dado) {
@@ -34,43 +41,43 @@ if (($handle = fopen($caminho, "r")) !== FALSE) {
         $numedoc = $dado['numedoc'];
         $codifor = $dado['codifor'];
         $nomefor = $dado['nomefor'];
-        $valorve = $dado['valorve'];
-
-        //baseado dataven
-        //titulos a vencer
-
-        $dataAtual = new DateTime();
-
-        $dataven = new DateTime($dado["dataven"]);
-        $calculo = $dataven->diff($dataAtual);
-
-        $intervalo = $calculo->days;
-
+        $valorve = (double)$dado['valorve'];
         
-        $datacompare = $dataven->format("Y-m-d");
-        $dataAtualFormat = $dataAtual->format("Y-m-d");
+        if($dataven < $dataHoje){
+            $totalAtraso += $valorve;
+        }
+        else if($dataven > $dataHoje){
+            $totalaVencer += $valorve;
+        }
+
+        $totalValorve += $valorve;
+
+    }
+    echo "<pre>";
+    echo "Total do Valor: {$totalValorve}";
+    echo "<pre>";
+    echo "Valor total faltante: {$totalAtraso}";
+    echo "<pre>";
+    echo "Valor a vencer: {$totalaVencer}";
+    echo "<pre>";
+
+    $taxaInadimplencia = ($totalAtraso / $totalValorve) * 100;
+    echo "A taxa de inadimplência é: " . $taxaInadimplencia;
+
+}
+/*
 
 
-        if($datacompare > $dataAtualFormat){
             echo "<pre>";
-            echo "Data a vencer! ";
             echo "<br>";
-            echo "Dias restantes para o vencimento {$intervalo}.";
             echo "<pre>";
             echo "<b>N DOCUMENTO</b> " . $numedoc;
             echo "<br>";
             echo "<b>CODIGO FORNECEDOR - NOME FORNECEDOR</b> " . $nomefor . $codifor;
             echo "<br>";
-            echo "Datas a vencer: " . $dataven->format('d-m-Y');
             echo "</pre>";
-        }else{
-            echo "<pre>";
-            echo "Data vencida! ";
-            echo "<pre>";
-            echo $dataven->format('d-m-Y');
-        }
-  
-    }   
-}
+
+
+*/
 ?>
  
